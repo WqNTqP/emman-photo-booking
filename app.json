@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "emman-photo-booking",
+    "name": "Emman's Photo Booking",
     "slug": "emman-photo-booking",
     "version": "1.0.0",
     "orientation": "portrait",
+    "sdkVersion": "54.0.0",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -13,7 +14,10 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app needs access to location to help you select event locations on the map."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,10 +25,25 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.purevessel12314.emmanphotobooking",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDummy-Key-For-Development-Replace-With-Real-Key"
+        }
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "52e0c045-10b8-418b-9ab4-a4e8f72b1210"
+      }
     }
   }
 }

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logo Converter</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #f5f5f5;
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        canvas { 
+            border: 2px solid #ddd; 
+            margin: 10px; 
+            border-radius: 8px;
+        }
+        button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            background: #4A90E2; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 14px;
+        }
+        button:hover { 
+            background: #357ABD; 
+        }
+        .preview { 
+            text-align: center; 
+            margin: 20px 0; 
+        }
+        .instructions {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #4A90E2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Emman's Photo Booking App Logo Generator</h1>
+        
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>The logo will be generated automatically when you open this page</li>
+                <li>Click the download buttons to get each required size</li>
+                <li>Replace the existing files in your assets folder</li>
+                <li>Rebuild your app to see the new logo</li>
+            </ol>
+        </div>
+
+        <div class="preview">
+            <h2>Logo Preview:</h2>
+            <img id="logoPreview" style="max-width: 200px; border: 2px solid #ddd; border-radius: 10px;">
+        </div>
+
+        <div style="text-align: center;">
+            <h3>Download Required Sizes:</h3>
+            <button onclick="downloadImage(512, 'icon.png')">📱 App Icon (512x512)</button>
+            <button onclick="downloadImage(1024, 'adaptive-icon.png')">🎨 Adaptive Icon (1024x1024)</button>
+            <button onclick="downloadImage(512, 'splash-icon.png')">💦 Splash Icon (512x512)</button>
+            <button onclick="downloadImage(48, 'favicon.png')">🌐 Favicon (48x48)</button>
+        </div>
+
+        <div style="display: none;">
+            <canvas id="canvas"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const svgString = `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="240" fill="#4A90E2" stroke="#2E5BBA" stroke-width="8"/>
+  
+  <!-- Camera Body -->
+  <rect x="160" y="200" width="192" height="128" rx="20" fill="#2C3E50"/>
+  <rect x="170" y="210" width="172" height="108" rx="15" fill="#34495E"/>
+  
+  <!-- Camera Lens -->
+  <circle cx="256" cy="264" r="60" fill="#1A252F"/>
+  <circle cx="256" cy="264" r="45" fill="#2C3E50"/>
+  <circle cx="256" cy="264" r="30" fill="#34495E"/>
+  <circle cx="256" cy="264" r="20" fill="#1A252F"/>
+  
+  <!-- Lens Reflection -->
+  <circle cx="245" cy="250" r="8" fill="#E8F4FD" opacity="0.7"/>
+  
+  <!-- Camera Flash -->
+  <rect x="300" y="215" width="25" height="15" rx="7" fill="#F39C12"/>
+  
+  <!-- Viewfinder -->
+  <rect x="200" y="215" width="30" height="20" rx="5" fill="#1A252F"/>
+  
+  <!-- Calendar Icon (Booking Symbol) -->
+  <rect x="380" y="320" width="80" height="70" rx="8" fill="#E74C3C"/>
+  <rect x="380" y="330" width="80" height="60" rx="5" fill="#FFFFFF"/>
+  
+  <!-- Calendar Grid -->
+  <line x1="395" y1="345" x2="445" y2="345" stroke="#E74C3C" stroke-width="2"/>
+  <line x1="395" y1="360" x2="445" y2="360" stroke="#E74C3C" stroke-width="2"/>
+  <line x1="395" y1="375" x2="445" y2="375" stroke="#E74C3C" stroke-width="2"/>
+  <line x1="405" y1="345" x2="405" y2="385" stroke="#E74C3C" stroke-width="2"/>
+  <line x1="420" y1="345" x2="420" y2="385" stroke="#E74C3C" stroke-width="2"/>
+  <line x1="435" y1="345" x2="435" y2="385" stroke="#E74C3C" stroke-width="2"/>
+  
+  <!-- Calendar Rings -->
+  <rect x="390" y="315" width="6" height="15" rx="3" fill="#BDC3C7"/>
+  <rect x="424" y="315" width="6" height="15" rx="3" fill="#BDC3C7"/>
+  
+  <!-- Checkmark on Calendar -->
+  <path d="M 400 365 L 407 372 L 418 355" stroke="#27AE60" stroke-width="3" fill="none" stroke-linecap="round"/>
+  
+  <!-- App Title -->
+  <text x="256" y="120" font-family="Arial, sans-serif" font-size="36" font-weight="bold" text-anchor="middle" fill="#FFFFFF">EMMAN</text>
+  <text x="256" y="155" font-family="Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#E8F4FD">Photo Booking</text>
+  
+  <!-- Decorative Elements -->
+  <circle cx="120" cy="150" r="8" fill="#F39C12" opacity="0.8"/>
+  <circle cx="390" cy="120" r="6" fill="#E74C3C" opacity="0.8"/>
+  <circle cx="100" cy="350" r="10" fill="#27AE60" opacity="0.8"/>
+</svg>`;
+
+        function loadSVG() {
+            const blob = new Blob([svgString], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            
+            const img = new Image();
+            img.onload = function() {
+                document.getElementById('logoPreview').src = url;
+            };
+            img.src = url;
+        }
+
+        function downloadImage(size, filename) {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = size;
+            canvas.height = size;
+            
+            const img = new Image();
+            img.onload = function() {
+                ctx.clearRect(0, 0, size, size);
+                ctx.drawImage(img, 0, 0, size, size);
+                
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 'image/png');
+            };
+            
+            const blob = new Blob([svgString], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            img.src = url;
+        }
+
+        // Load the SVG when page loads
+        window.onload = loadSVG;
+    </script>
+</body>
+</html>
